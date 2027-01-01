@@ -36,10 +36,32 @@ h2 {
   color: #ff2530;
 }
 
-/* ===== Soft edges on the big top photo ===== */
+/* ===== Transparent hero cutout and seamless dark artwork blending ===== */
 .fade {
-  -webkit-mask: radial-gradient(closest-side, #000 68%, transparent);
-  mask: radial-gradient(closest-side, #000 68%, transparent);
+  display: block;
+  filter: drop-shadow(0 18px 38px #ff3b1d22);
+}
+
+#inside {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 42%, #32100c 0%, #190806 45%, #070303 82%);
+}
+
+#burst {
+  z-index: 0;
+  mix-blend-mode: screen;
+  filter: saturate(1.12) contrast(1.04);
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 48%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 88% at 50% 48%, #000 52%, transparent 100%);
+}
+
+@media (max-width: 640px) {
+  #burst {
+    bottom: auto;
+    height: 64%;
+    object-fit: contain;
+    object-position: center top;
+  }
 }
 
 /* ===== Red buttons ===== */
@@ -295,3 +317,37 @@ h2 {
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== Motion effects ===== */
+#stage{position:relative;width:min(100%,640px,92svh);aspect-ratio:1;margin:auto;--mx:0;--my:0}
+.halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#ff5a1fb0,#b0060f55 55%,transparent);animation:pulse 5s ease-in-out infinite}
+.jarbox{position:absolute;left:26%;width:48%;top:18%;z-index:3;filter:drop-shadow(0 30px 30px #000c);transform:perspective(900px) rotateY(calc(var(--mx)*14deg)) rotateX(calc(var(--my)*-8deg))}
+.jarbox img{width:100%;display:block}
+.sweep{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#fff6 50%,transparent 60%) 150% 0/300% 100%;-webkit-mask:url(Assests/hero-jar.webp) 0 0/100% 100%;mask:url(Assests/hero-jar.webp) 0 0/100% 100%;animation:sweep 5s 2s infinite}
+.p{position:absolute;translate:calc(var(--mx)*var(--d)*1px) calc(var(--my)*var(--d)*1px)}
+.p i,.p img{display:block;width:100%}
+.p img{animation:float var(--t) ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(-7px) rotate(-5deg)}to{transform:translateY(9px) rotate(6deg)}}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}
+@keyframes sweep{35%,100%{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){#stage *{animation:none!important}}
+
+/* ===== Ingredient explosion ===== */
+#inside{position:relative;overflow:hidden;min-height:100svh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse 60% 45% at 50% 50%,#6e0d0866,transparent)}
+#burstfx{position:absolute;inset:0;-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.bit{position:absolute;translate:-50% -50%}
+.bit i,.bit img{display:block;width:100%}
+.bit img{animation:float var(--t) ease-in-out infinite alternate}
+.inside-copy{position:relative;z-index:2;padding:0 20px;text-shadow:0 4px 30px #000}
+.inside-copy h2{font-size:clamp(2.4rem,6vw,4.5rem)}
+.inside-copy ul{margin:1.2rem 0;font:600 clamp(1.7rem,min(5vw,7svh),4rem)/1.35 "Bodoni Moda",Georgia,serif}
+.inside-copy li:nth-child(1){color:#ff4a32}.inside-copy li:nth-child(3){color:#f2b01e}
+.inside-copy p{opacity:.75;font-weight:300}
+
+/* ===== Extra motion ===== */
+#progress { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; z-index: 50; width: 100%; height: 3px;
+  background: linear-gradient(90deg, #c40812, #ff4a1c, #f2b01e); transform: scaleX(0); transform-origin: left; }
+.jar.on { animation: bob 5s ease-in-out 0.8s infinite; }
+#qty, #unit-price { display: inline-block; }
+@keyframes bob { 50% { translate: 0 -12px; } }
+.btn:active, .size:active, #less:active, #more:active { scale: 0.96; }

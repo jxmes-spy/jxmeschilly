@@ -20,6 +20,7 @@ const canAnimate = Boolean(window.gsap) && !reducedMotion;
 let selected = 0; // which size is chosen
 let quantity = 1;
 const counter = { value: SIZES[0].ml };
+const priceCounter = { value: SIZES[0].price };
 
 // ===== MOVING TEXT STRIP =====
 const flavorLine = "<span>Spicy <i>✦</i> Aromatic <i>✦</i> <b>Delicious</b> <i>✦</i></span>";
@@ -29,7 +30,6 @@ findAll("#mq > span").forEach((group) => group.setAttribute("aria-hidden", "true
 // ===== ORDER MESSAGE =====
 function updateOrder() {
   find("#qty").textContent = quantity;
-  find("#unit-price").textContent = `${formatPeso(SIZES[selected].price)} per jar`;
   find("#total").textContent = formatPeso(SIZES[selected].price * quantity);
 }
 
@@ -94,6 +94,10 @@ function showNumber() {
   find("#ml").textContent = Math.round(counter.value);
 }
 
+function showPrice() {
+  find("#unit-price").textContent = formatPeso(Math.round(priceCounter.value));
+}
+
 function chooseSize(index) {
   selected = index;
 
@@ -105,10 +109,18 @@ function chooseSize(index) {
 
   // count the number up or down
   if (canAnimate) {
-    gsap.to(counter, { value: SIZES[index].ml, duration: 0.7, onUpdate: showNumber });
+    gsap.to(counter, { value: SIZES[index].ml, duration: 0.7, onUpdate: showNumber, overwrite: "auto" });
+    gsap.to(priceCounter, {
+      value: SIZES[index].price,
+      duration: 0.7,
+      onUpdate: showPrice,
+      overwrite: "auto",
+    });
   } else {
     counter.value = SIZES[index].ml;
+    priceCounter.value = SIZES[index].price;
     showNumber();
+    showPrice();
   }
 
   updateOrder();
@@ -212,8 +224,6 @@ updateOrder();
 // ===== SCROLL AND ENTRANCE ANIMATIONS =====
 if (canAnimate) {
   gsap.registerPlugin(ScrollTrigger);
-
-  gsap.from("#hero", { scale: 1.5, opacity: 0, duration: 1.8, ease: "expo.out" });
   gsap.from(".rise", {
     y: 60,
     opacity: 0,
@@ -223,26 +233,10 @@ if (canAnimate) {
     ease: "power4.out",
   });
 
-  gsap.fromTo(
-    "#burst",
-    { scale: 1 },
-    { scale: 1.25, ease: "none", scrollTrigger: { trigger: "#inside", scrub: 1 } },
-  );
-
   gsap.from("#sizes h2", {
     clipPath: "inset(0 100% 0 0)",
     duration: 1.2,
     scrollTrigger: { trigger: "#sizes", start: "top 70%" },
-  });
-
-  // top photo follows the mouse
-  addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse") return;
-    gsap.to("#hero", {
-      x: (event.clientX / innerWidth - 0.5) * 30,
-      y: (event.clientY / innerHeight - 0.5) * 20,
-      duration: 1,
-    });
   });
 }
 
@@ -292,4 +286,110 @@ if (!reducedMotion) {
   }
 
   draw(0);
+}
+
+// ===== MOTION EFFECTS =====
+;(() => {
+  const stage = document.querySelector("#stage");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const src = (n) => `Assests/fx/${n}.webp`;
+  // [image, left %, top %, width %, depth, layer, blur px]
+  const pieces = [
+    ["leaf_01",6,8,14,12,1,2], ["leaf_02",80,58,16,14,1,2],
+    ["chili_long",1,20,36,30,2,0], ["chili_right",66,10,30,26,2,0],
+    ["garlic_bulb",3,64,31,40,4,0], ["clove_front",70,73,24,50,4,0],
+    ["chili_half",73,38,18,36,4,0], ["clove_left",24,4,13,22,2,1],
+    ["chili_middle",38,84,16,60,5,0], ["seed_01",18,49,6,70,5,0],
+    ["flake_01",61,3,8,45,2,0], ["flake_02",86,28,7,75,5,2],
+    ["flake_03",12,87,9,85,5,3], ["seed_02",90,68,6,65,5,1],
+    ["flake_04",45,9,5,20,1,1], ["skin_center",58,88,9,55,5,1],
+  ];
+  pieces.forEach(([name, x, y, w, d, z, blur], i) => {
+    const el = document.createElement("div");
+    el.className = "p";
+    el.style.cssText = `left:${x}%;top:${y}%;width:${w}%;z-index:${z};--d:${d};--t:${3 + (i % 5) * 0.6}s;filter:blur(${blur}px)`;
+    el.innerHTML = `<i><img src="${src(name)}" alt=""></i>`;
+    stage.append(el);
+    // burst outward from behind the jar
+    if (window.gsap && !still)
+      gsap.from(el.firstChild, {
+        x: () => (stage.clientWidth * (50 - x - w / 2)) / 100,
+        y: () => (stage.clientHeight * (50 - y - w / 2)) / 100,
+        scale: 0.2, rotation: i % 2 ? 200 : -200, opacity: 0,
+        duration: 1.8, delay: 0.7 + i * 0.03, ease: "expo.out",
+      });
+  });
+  if (still) return;
+
+  if (window.gsap) {
+    gsap.from(".jarbox", { y: -120, opacity: 0, duration: 1.4, ease: "back.out(1.4)" });
+    // the scene opens up as you scroll away
+    gsap.to(".p i", {
+      yPercent: (i) => -30 - (i % 4) * 35, ease: "none", immediateRender: false,
+      scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: 1 },
+    });
+  }
+  // mouse on laptop, finger on phone
+  addEventListener("pointermove", (e) => {
+    stage.style.setProperty("--mx", (e.clientX / innerWidth - 0.5).toFixed(3));
+    stage.style.setProperty("--my", (e.clientY / innerHeight - 0.5).toFixed(3));
+  }, { passive: true });
+})();
+
+// ===== INGREDIENT EXPLOSION (scroll to control it) =====
+;(() => {
+  const box = document.querySelector("#burstfx");
+  // [image, x %, y %, size (vmax), blur px]
+  const bits = [
+    ["chili_long",14,24,30,0], ["garlic_bulb",86,76,23,0], ["chili_right",86,20,21,0],
+    ["clove_front",13,74,18,0], ["chili_half",73,48,9,0], ["clove_left",27,49,7,1],
+    ["chili_middle",32,88,10,0], ["chili_tail",66,10,11,1], ["leaf_01",96,50,8,3],
+    ["leaf_02",3,48,10,5], ["clove_top",40,9,7,0], ["clove_bottom",63,90,8,1],
+    ["ring_torn_top",22,11,5,0], ["skin_center",78,91,6,2], ["flake_01",30,30,3,0],
+    ["flake_02",70,28,4,0], ["flake_03",25,66,3,1], ["flake_04",76,64,3,0],
+    ["seed_01",55,15,3,0], ["seed_02",45,93,3,0], ["flake_01",92,92,11,7], ["flake_02",6,6,10,7],
+  ];
+  const els = bits.map(([name, x, y, size, blur], i) => {
+    const el = document.createElement("div");
+    el.className = "bit";
+    el.style.cssText = `left:${x}%;top:${y}%;width:${size}vmax;filter:blur(${blur}px);--t:${3 + (i % 4) * 0.7}s`;
+    el.innerHTML = `<i><img src="Assests/fx/${name}.webp" alt=""></i>`;
+    box.append(el);
+    return el.firstChild;
+  });
+  if (!window.gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // plays by itself as soon as the section comes into view
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: "#inside", start: "top 75%", once: true },
+  });
+  tl.from(els, {
+    x: (i) => ((50 - bits[i][1]) / 100) * box.clientWidth,
+    y: (i) => ((50 - bits[i][2]) / 100) * box.clientHeight,
+    scale: 0.1, opacity: 0, rotation: (i) => (i % 2 ? 260 : -260),
+    duration: 1.4, ease: "power3.out",
+  }, 0)
+    .from(".inside-copy h2", { y: 40, opacity: 0, duration: 0.6 }, 0)
+    .from(".inside-copy li", { x: -50, opacity: 0, stagger: 0.15, duration: 0.5, ease: "power3.out" }, 0.2);
+})();
+
+// ===== EXTRA MOTION =====
+// Text is visible by default; GSAP only animates it in, so nothing stays blank if the CDN fails.
+if (canAnimate) {
+  const reveal = (targets, trigger, vars) =>
+    gsap.from(targets, {
+      autoAlpha: 0, y: 40, duration: 0.8, stagger: 0.08, ease: "power3.out",
+      scrollTrigger: { trigger, start: "top 80%", once: true }, ...vars,
+    });
+  reveal("#order > h2, #order > p, #order > div, #continue", "#order", { clearProps: "transform,opacity,visibility" });
+  reveal("footer > *", "footer", { scrollTrigger: { trigger: "footer", start: "top bottom", once: true } });
+
+  gsap.to("#progress", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+  gsap.to("h1", { yPercent: -18, ease: "none", scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: true } });
+  gsap.fromTo(".flavor-strip", { rotate: -2 }, { rotate: 2, ease: "none", scrollTrigger: { trigger: ".flavor-strip", scrub: true } });
+
+  // little "pop" when the size or quantity changes
+  const pop = (el) => gsap.fromTo(el, { scale: 1.18 }, { scale: 1, duration: 0.35, ease: "back.out(2)", overwrite: true });
+  findAll(".size").forEach((b) => b.addEventListener("click", () => pop(find("#unit-price").parentElement)));
+  ["#less", "#more"].forEach((id) => find(id).addEventListener("click", () => pop("#qty")));
 }
