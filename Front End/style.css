@@ -1,0 +1,297 @@
+/* ===== Page basics ===== */
+:root {
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  background: #070303;
+  color: #f6e7cf;
+  font-family: Outfit, system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+h1,
+h2 {
+  font-family: "Bodoni Moda", Georgia, serif;
+  line-height: 1.02;
+}
+
+/* ===== Brand name: white "jxmes" + red "chilly" ===== */
+.mark {
+  font-weight: 800;
+  font-style: italic;
+  color: #fff;
+}
+
+.mark b {
+  color: #ff2530;
+}
+
+/* ===== Soft edges on the big top photo ===== */
+.fade {
+  -webkit-mask: radial-gradient(closest-side, #000 68%, transparent);
+  mask: radial-gradient(closest-side, #000 68%, transparent);
+}
+
+/* ===== Red buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 30px;
+  border-radius: 99px;
+  background: linear-gradient(100deg, #c40812, #ff4a1c, #c40812);
+  background-size: 200%;
+  color: #fff;
+  font-weight: 500;
+  transition: 0.5s;
+}
+
+.btn:hover {
+  background-position: 100%;
+  box-shadow: 0 10px 40px #ff2b1c66;
+}
+
+:focus-visible {
+  outline: 2px solid #f2b01e;
+  outline-offset: 3px;
+}
+
+/* ===== Jar size animation ===== */
+.jar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: var(--h); /* each jar sets its own height in index.html */
+  max-width: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(60px) scale(0.7) rotate(-8deg);
+  transition: 0.8s cubic-bezier(0.2, 1.4, 0.3, 1);
+}
+
+/* the selected jar */
+.jar.on {
+  opacity: 1;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 30px 30px #000c);
+}
+
+.size[aria-pressed="true"] {
+  background: #f6e7cf;
+  color: #170503;
+}
+
+/* ===== Moving text strip ===== */
+.flavor-strip {
+  white-space: nowrap;
+}
+
+.flavor-track {
+  display: flex;
+  width: max-content;
+  font-size: clamp(1.05rem, 4.5vw, 1.5rem);
+  line-height: 1.4;
+  animation: flavor-scroll 22s linear infinite;
+  will-change: transform;
+}
+
+.flavor-track > span {
+  display: block;
+  flex: none;
+}
+
+.flavor-track i {
+  padding-inline: 0.35em;
+  color: #f2b01e;
+  font-style: normal;
+}
+
+@keyframes flavor-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ===== Checkout details and map ===== */
+.checkout-form[hidden] {
+  display: none;
+}
+
+.checkout-form .field-label {
+  display: block;
+  margin: 1.25rem 0 0.45rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.field-label > span[aria-hidden="true"] {
+  color: #ff6b55;
+}
+
+.field-label .optional {
+  opacity: 0.65;
+  font-size: 0.8rem;
+  font-weight: 300;
+}
+
+.checkout-form input,
+.checkout-form textarea,
+.checkout-form select {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 0.8rem 1rem;
+  border: 1px solid #f6e7cf44;
+  border-radius: 0.85rem;
+  background: #fff1;
+  color: #f6e7cf;
+  font: inherit;
+  font-size: 16px;
+}
+
+.checkout-form textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.checkout-form input:focus,
+.checkout-form textarea:focus,
+.checkout-form select:focus {
+  border-color: #f2b01e;
+  outline: 2px solid #f2b01e55;
+  outline-offset: 1px;
+}
+
+.checkout-form input::placeholder,
+.checkout-form textarea::placeholder {
+  color: #f6e7cf88;
+}
+
+.owner-email {
+  color: #ffd36c;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.location-button,
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.65rem;
+  color: #ffd36c;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.location-status {
+  min-height: 1.25rem;
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.map-frame-wrap {
+  overflow: hidden;
+  border: 1px solid #f6e7cf33;
+  border-radius: 1rem;
+  background: #160a08;
+}
+
+.map-frame-wrap iframe {
+  display: block;
+  width: 100%;
+  height: 250px;
+  border: 0;
+}
+
+#msg {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Privacy notice and order confirmation ===== */
+.privacy-notice {
+  border: 1px solid #f6e7cf44;
+  border-radius: 1.25rem;
+  background: #fff1;
+}
+
+.privacy-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.privacy-law-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #ffd36c;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-size: 0.9rem;
+}
+
+.privacy-consent input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.1rem 0 0;
+  accent-color: #ff4a1c;
+}
+
+.thank-you-dialog {
+  width: min(calc(100% - 2rem), 28rem);
+  max-width: none;
+  max-height: 90svh;
+  overflow-y: auto;
+  padding: 0;
+  border: 1px solid #f6e7cf44;
+  border-radius: 1.25rem;
+  background: #170805;
+  color: #f6e7cf;
+  box-shadow: 0 24px 80px #000c;
+}
+
+.thank-you-dialog::backdrop {
+  background: #000b;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.thank-you-content {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.thank-you-order {
+  max-height: 40svh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+/* ===== For people who turn motion off ===== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
